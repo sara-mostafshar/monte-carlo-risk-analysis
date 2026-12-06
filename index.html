@@ -113,11 +113,39 @@
 .yt-links a.yt-sub:hover{background:#f2f4f8}
 @media print{.yt-links{display:none!important}}
 </style>
+
+
+
+
+
+
+
+
+
+<!-- i18n-head --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap">
+<style>
+.lang-btn{font:700 14px/1 Vazirmatn,system-ui,sans-serif;cursor:pointer;border:1.5px solid currentColor;border-radius:999px;padding:8px 14px;min-height:36px;background:transparent;color:inherit}
+.lang-btn:hover{filter:brightness(1.15)}
+.lang-float{position:fixed;top:12px;right:12px;z-index:9999;background:#7C3AED;color:#fff;border-color:#7C3AED;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+html[dir=rtl] .lang-float{right:auto;left:12px}
+html.lang-fa body, html.lang-fa button, html.lang-fa input, html.lang-fa select, html.lang-fa textarea{font-family:Vazirmatn,system-ui,sans-serif}
+html.lang-fa body{line-height:1.75}
+html[dir=rtl] canvas, html[dir=rtl] .ltr, html[dir=rtl] code{direction:ltr}
+.by .lang-btn{margin-bottom:8px;color:#14213d;border-color:#c9cfdb;background:#fff;font-size:13px;padding:7px 14px}
+html[dir=rtl] .by{text-align:left}
+html[dir=rtl] th, html[dir=rtl] td{text-align:right}
+html[dir=rtl] .mono, html[dir=rtl] .num{direction:ltr;unicode-bidi:isolate}
+html[dir=rtl] .chev{display:inline-block;transform:scaleX(-1)}
+.lang-row{display:flex;justify-content:flex-end;margin-bottom:4px} .hero .lang-btn{background:rgba(255,255,255,.9);color:#14213d;border-color:#c9cfdb} html[dir=rtl] td:first-child{white-space:nowrap}
+html[dir=rtl] #projTable, html[dir=rtl] #estTable, html[dir=rtl] #riskTable, html[dir=rtl] #sensTable{display:block;overflow-x:auto;max-width:100%}
+.grid2 > *{min-width:0}
+</style><!-- /i18n-head -->
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
+    <div class="lang-row"><button class="lang-btn" type="button" lang="fa">فارسی</button></div>
     <p class="eyebrow">Free tool for project controllers and project managers</p>
     <h1>Monte Carlo Risk Analysis: is our contingency enough?</h1>
     <p class="lead">Upload your cost estimate and risk register. In a few seconds you see the realistic cost and finish date (P50 / P80), how likely you are to stay within budget and on time, and which risks drive the result — in plain language for management.</p>
@@ -293,7 +321,7 @@
   </section>
 </main>
 
-<footer>Monte Carlo Risk Analysis · Built by Sara Mostafshar · Version 2.1 – last updated 20 Nov 2026 (<a href="https://github.com/sara-mostafshar/monte-carlo-risk-analysis#whats-new" target="_blank" rel="noopener">what's new</a>) · Sample project data is fictional</footer>
+<footer>Monte Carlo Risk Analysis · Built by Sara Mostafshar · Version 2.2 – last updated 6 Dec 2026 (<a href="https://github.com/sara-mostafshar/monte-carlo-risk-analysis#whats-new" target="_blank" rel="noopener">what's new</a>) · Sample project data is fictional</footer>
 
 <script>
 "use strict";
@@ -666,6 +694,7 @@ function simulate(m) {
 }
 
 /* ---------------------------------------------------------------- interpretation (same thresholds as the Python model) */
+const FA = () => !!(window.I18N_LANG && window.I18N_LANG() === "fa");
 function interpret(m, r) {
   const headroomP80 = r.bac - r.p80, headroomShare = r.bac ? headroomP80 / r.bac : null;
   const probOver = 1 - r.probWithin;
@@ -692,10 +721,21 @@ function interpret(m, r) {
   const sign = v => `${v >= 0 ? "+" : ""}${v.toFixed(2)}`;
   estTop.forEach(d => {
     const e = est[d.risk_id];
-    d.why = `The estimate range on this line (${fmtMoney(e.min)} to ${fmtMoney(e.max)}) explains ${fmtPct(d.share)} of the total cost uncertainty.`;
-    d.action = `${d.owner || "Cost account manager"} to narrow the estimate range for ${d.risk_id}: firm vendor quotes, a fixed-price or capped award, or an estimate review.`;
+    d.why = FA() ? `بازه‌ی برآورد این ردیف (${fmtMoney(e.min)} تا ${fmtMoney(e.max)}) ${fmtPct(d.share)} از عدم‌قطعیت هزینه‌ی کل را توضیح می‌دهد.`
+      : `The estimate range on this line (${fmtMoney(e.min)} to ${fmtMoney(e.max)}) explains ${fmtPct(d.share)} of the total cost uncertainty.`;
+    d.action = FA() ? `${d.owner || "مسئول حساب هزینه"}: بازه‌ی برآورد ${d.risk_id} را محدودتر کنید – با استعلام قطعی از فروشنده، قرارداد قیمت ثابت یا سقف‌دار، یا بازبینی برآورد.`
+      : `${d.owner || "Cost account manager"} to narrow the estimate range for ${d.risk_id}: firm vendor quotes, a fixed-price or capped award, or an estimate review.`;
   });
   top.forEach(d => {
+    if (FA()) {
+      d.why = d.dimension === "cost"
+        ? `وقتی این ریسک رخ می‌دهد هزینه‌ی کل ${d.sensitivity < 0 ? "کمتر" : "بیشتر"} می‌شود (همبستگی ${sign(d.sensitivity)})؛ این ریسک ${fmtPct(d.share)} از عدم‌قطعیت هزینه‌ی کل را توضیح می‌دهد. میانگین اثر ${fmtMoney(d.mean_impact)} است.`
+        : `وقتی این ریسک رخ می‌دهد پایان پروژه ${d.sensitivity < 0 ? "زودتر" : "دیرتر"} می‌شود (همبستگی ${sign(d.sensitivity)}). میانگین اثر ${d.mean_impact.toFixed(1)} روز کاری است.`;
+      d.action = mit[d.risk_id]
+        ? `${d.owner || "مالک ریسک"}: تأیید کنید که اقدام کاهشی برنامه‌ریزی‌شده بودجه دارد و طبق برنامه پیش می‌رود: ${mit[d.risk_id]}.`
+        : `برای ${d.risk_id} یک مالک، یک نشانه‌ی هشدار زودهنگام و یک برنامه‌ی پاسخ با بودجه تعیین کنید.`;
+      return;
+    }
     d.why = d.dimension === "cost"
       ? `When this risk occurs the total cost is ${d.sensitivity < 0 ? "lower" : "higher"} (correlation ${sign(d.sensitivity)}); it explains ${fmtPct(d.share)} of the total cost uncertainty. Mean impact is ${fmtMoney(d.mean_impact)}.`
       : `When this risk occurs the finish is ${d.sensitivity < 0 ? "earlier" : "later"} (correlation ${sign(d.sensitivity)}). Mean impact is ${d.mean_impact.toFixed(1)} working days.`;
@@ -723,6 +763,25 @@ function interpret(m, r) {
     `Expected finish is ${isoDate(r.f50)} to ${isoDate(r.f80)} vs planned ${isoDate(m.plannedFinish)}.`;
   const lead = top.length ? `${top[0].risk_id} ${top[0].description}` : "the modelled risks";
   const estLead = estTop.length ? ` The largest estimate uncertainty is ${estTop[0].risk_id} ${estTop[0].description} (${fmtPct(estTop[0].share)} of the cost spread).` : "";
+  if (FA()) {
+    const gapFa = gap > 0 ? `${fmtMoney(gap)} بیشتر از` : gap < 0 ? `${fmtMoney(-gap)} کمتر از` : "برابر با";
+    const costFa = `BAC برابر ${fmtMoney(r.bac)} است (برآورد پایه ${fmtMoney(r.base)} به‌علاوه‌ی ذخیره‌ی احتیاطی ${fmtMoney(contHeld)}). ` +
+      `ذخیره‌ی احتیاطی لازم برای رسیدن به P80 برابر ${fmtMoney(contP80)} است (${fmtPct(contShare)} از برآورد پایه)، یعنی ${gapFa} ذخیره‌ی موجود. ` +
+      `احتمال فراتر رفتن هزینه از BAC برابر ${fmtPct(probOver)} است. حاشیه‌ی منفی یعنی فراتر رفتن از بودجه. ` +
+      `عدم‌قطعیت برآورد ${fmtPct(r.estShare)} از پراکندگی هزینه را توضیح می‌دهد و رویدادهای ریسک ${fmtPct(r.riskShare)}` +
+      (m.delayCost > 0 ? `؛ هزینه‌ی زمانی تأخیر (${fmtMoney(m.delayCost)} برای هر روز کاری تأخیر) هم لحاظ شده است.` : ".") +
+      (m.corr > 0 ? ` همبستگی ردیف‌های برآورد ${m.corr} است.` : "");
+    const schedFa = `احتمال پایان در تاریخ برنامه‌ریزی‌شده یا قبل از آن ${fmtPct(r.probOnTime)} است. ` +
+      `شناوری در P80 برابر ${floatP80} روز تقویمی است؛ شناوری منفی یعنی P80 دیرتر از برنامه است.`;
+    const headFa = `${m.project} (${m.period}) هزینه‌ی واقع‌بینانه‌ای بین ${fmtMoney(r.p50)} (P50) تا ${fmtMoney(r.p80)} (P80) دارد، در برابر بودجه‌ی (BAC) ${fmtMoney(r.bac)}. ` +
+      `پایان مورد انتظار ${isoDate(r.f50)} تا ${isoDate(r.f80)} است، در برابر تاریخ برنامه‌ریزی‌شده‌ی ${isoDate(m.plannedFinish)}.`;
+    const leadFa = top.length ? `${top[0].risk_id} ${top[0].description}` : "ریسک‌های مدل‌شده";
+    const estLeadFa = estTop.length ? ` بزرگ‌ترین عدم‌قطعیت برآورد مربوط به ${estTop[0].risk_id} ${estTop[0].description} است (${fmtPct(estTop[0].share)} از پراکندگی هزینه).` : "";
+    const sumFa = `${m.project} هزینه‌ی P50 برابر ${fmtMoney(r.p50)} و هزینه‌ی P80 برابر ${fmtMoney(r.p80)} دارد، با حاشیه‌ی ${fmtMoney(headroomP80)} تا BAC در P80. ` +
+      `پایان P50/P80 برابر ${isoDate(r.f50)} / ${isoDate(r.f80)} است در برابر برنامه‌ی ${isoDate(m.plannedFinish)}؛ احتمال ماندن در BAC ${fmtPct(r.probWithin)} و احتمال پایان به‌موقع ${fmtPct(r.probOnTime)} است. ` +
+      `ذخیره‌ی احتیاطی لازم برای رسیدن به P80 برابر ${fmtMoney(contP80)} است در برابر ${fmtMoney(contHeld)} موجود، و ${leadFa} مهم‌ترین ریسک برای توجه مدیریت است.` + estLeadFa;
+    return { lights, top, estTop, warnings, costText: costFa, schedText: schedFa, headline: headFa, summary: sumFa, floatP80, contP80, contHeld, headroomP80 };
+  }
   const summary = `${m.project} has P50 cost of ${fmtMoney(r.p50)} and P80 cost of ${fmtMoney(r.p80)}, with headroom of ${fmtMoney(headroomP80)} to BAC at P80. ` +
     `P50/P80 finish is ${isoDate(r.f50)} / ${isoDate(r.f80)} against planned ${isoDate(m.plannedFinish)}; the probability of finishing within BAC is ${fmtPct(r.probWithin)} and on time ${fmtPct(r.probOnTime)}. ` +
     `Contingency needed to reach P80 is ${fmtMoney(contP80)} against ${fmtMoney(contHeld)} held, and ${lead} is the highest-ranked risk for management attention.` + estLead;
@@ -811,7 +870,7 @@ function drawSCurve(id, pts, lines, xFmt, xTitle, sorted, tf) {
       responsive: true, maintainAspectRatio: false, animation: false, parsing: false,
       interaction: { mode: "nearest", axis: "x", intersect: false },
       plugins: { legend: { display: false }, vlines: { lines },
-                 tooltip: { callbacks: { title: it => xFmt(it[0].parsed.x), label: it => `${it.parsed.y.toFixed(0)}% probability of not exceeding` } } },
+                 tooltip: { callbacks: { title: it => xFmt(it[0].parsed.x), label: it => FA() ? `${it.parsed.y.toFixed(0)}٪ احتمال فراتر نرفتن` : `${it.parsed.y.toFixed(0)}% probability of not exceeding` } } },
       scales: {
         x: { type: "linear", min: Math.min(...xs) - pad, max: Math.max(...xs) + pad, title: { display: true, text: xTitle, color: "#52514e" }, ticks: { callback: v => xFmt(v), color: "#52514e", maxTicksLimit: window.innerWidth < 600 ? 3 : 6 }, grid: { color: "#ecebe6" } },
         y: { min: 0, max: 100, title: { display: true, text: "Probability (%)", color: "#52514e" }, ticks: { stepSize: 20, color: "#52514e" }, grid: { color: "#ecebe6" } }
@@ -842,6 +901,7 @@ function drawTornado(drivers) {
       indexAxis: "y", responsive: true, maintainAspectRatio: false, animation: false,
       plugins: { legend: { display: false },
                  tooltip: { callbacks: { label: it => { const d = sorted[it.dataIndex];
+                   if (FA()) return d.dimension === "estimate" ? `عدم‌قطعیت برآورد · همبستگی ${d.sensitivity.toFixed(2)} · ${fmtPct(d.share)} از پراکندگی هزینه` : `${I18N_T(DIM_TEXT[d.dimension])} · همبستگی ${d.sensitivity.toFixed(2)} · میانگین اثر ${impactText(d)}`;
                    return d.dimension === "estimate" ? `Estimate uncertainty · correlation ${d.sensitivity.toFixed(2)} · ${fmtPct(d.share)} of cost spread`
                      : `${DIM_TEXT[d.dimension]} · correlation ${d.sensitivity.toFixed(2)} · mean impact ${impactText(d)}`; } } } },
       scales: { x: { min: 0, max: Math.max(0.6, Math.ceil(Math.abs(sorted[0]?.sensitivity || 0.5) * 10) / 10), title: { display: true, text: "Spearman rank correlation", color: "#52514e" }, ticks: { color: "#52514e" }, grid: { color: "#ecebe6" } },
@@ -850,6 +910,7 @@ function drawTornado(drivers) {
   });
 }
 
+document.addEventListener("i18n:change", () => { if (model && result && result.it) { result.it = interpret(model, result); renderResults(model, result, result.it); } });
 function renderResults(m, r, it) {
   $("headline").textContent = it.headline;
   $("tiles").innerHTML = it.lights.map(l => `
@@ -988,6 +1049,376 @@ $("btnCopy").addEventListener("click", async () => {
 });
 $("btnExport").addEventListener("click", () => result && exportResults(model, result, result.it));
 </script>
+<!-- i18n-body --><script>
+(function(){
+var T = function(s){ return window.I18N_T ? window.I18N_T(s) : s; };
+window.I18N_FA = {
+"Monte Carlo Risk Analysis: is our contingency enough? – free tool": "تحلیل ریسک مونت‌کارلو: آیا ذخیره‌ی احتیاطی ما کافی است؟ – ابزار رایگان",
+"Free tool for project controllers and project managers": "ابزار رایگان برای کنترل‌کننده‌های پروژه و مدیران پروژه",
+"Monte Carlo Risk Analysis: is our contingency enough?": "تحلیل ریسک مونت‌کارلو: آیا ذخیره‌ی احتیاطی ما کافی است؟",
+"Upload your cost estimate and risk register. In a few seconds you see the realistic cost and finish date (P50 / P80), how likely you are to stay within budget and on time, and which risks drive the result — in plain language for management.": "برآورد هزینه و ثبت ریسک‌ها را آپلود کنید. در چند ثانیه هزینه و تاریخ پایان واقع‌بینانه (P50 / P80)، احتمال ماندن در بودجه و زمان، و ریسک‌هایی که بیشترین اثر را دارند می‌بینید – به زبانی ساده برای مدیریت.",
+"Built by": "ساخته‌ی",
+"Sara Mostafshar": "سارا مستفشار",
+"· AI agents and tools for project controllers and project managers": "· ایجنت‌های AI و ابزارها برای کنترل‌کننده‌های پروژه و مدیران پروژه",
+"▶ Watch the 3-min video on YouTube": "▶ تماشای ویدیوی ۳ دقیقه‌ای در یوتیوب",
+"Subscribe to my channel": "عضویت در کانال من",
+"Free": "رایگان",
+"Runs 100% in your browser": "۱۰۰٪ در مرورگر شما اجرا می‌شود",
+"No data uploaded anywhere": "هیچ داده‌ای جایی آپلود نمی‌شود",
+"Transparent method": "روش شفاف",
+"Load your project data": "داده‌های پروژه را بارگذاری کنید",
+"Use the Excel template (3 sheets: {0}, {1}, {2}), or try it first with the sample project.": "از قالب Excel استفاده کنید (۳ برگه: {0}، {1}، {2})، یا اول با پروژه‌ی نمونه امتحان کنید.",
+"Try with sample project": "امتحان با پروژه‌ی نمونه",
+"Upload Excel file": "آپلود فایل Excel",
+"Download Excel template (with sample data)": "دانلود قالب Excel (با داده‌ی نمونه)",
+"Clear / start over": "پاک کردن / شروع دوباره",
+"🔒 Your file is read by your own browser. Nothing is sent to a server, stored, or shared.": "🔒 فایل شما فقط در مرورگر خودتان خوانده می‌شود. هیچ‌چیز به سرور فرستاده، ذخیره یا به اشتراک گذاشته نمی‌شود.",
+"What should my Excel file look like?": "فایل Excel من باید چه شکلی باشد؟",
+"The easiest way: {0}. It already contains the sample project, so you can see a complete, working example. Replace the example values with your own and upload the same file. The file needs three sheets:": "ساده‌ترین راه: {0}. قالب از قبل پروژه‌ی نمونه را دارد تا یک مثال کامل و کارا ببینید. مقادیر نمونه را با داده‌های خودتان عوض کنید و همان فایل را آپلود کنید. فایل به سه برگه نیاز دارد:",
+"download the template": "قالب را دانلود کنید",
+"Sheet": "برگه",
+"What goes in it": "چه چیزی در آن می‌آید",
+"Required columns": "ستون‌های لازم (نام‌ها انگلیسی بمانند)",
+"One row per setting: name, reporting period, planned finish date, remaining-duration uncertainty (working days), contingency in budget, schedule contingency, iterations, random seed. Estimate correlation and delay cost per day are optional.": "برای هر تنظیم یک ردیف: نام، دوره‌ی گزارش، تاریخ پایان برنامه‌ریزی‌شده، عدم‌قطعیت مدت باقی‌مانده (روز کاری)، ذخیره‌ی احتیاطی در بودجه، ذخیره‌ی زمانی، تعداد تکرار، عدد تصادفی اولیه (seed). همبستگی برآورد و هزینه‌ی تأخیر روزانه اختیاری‌اند.",
+"Parameter, Value": "Parameter، Value",
+"One row per WBS line with a three-point estimate. Most likely = your budget for that line.": "برای هر ردیف WBS یک ردیف با برآورد سه‌نقطه‌ای. محتمل‌ترین (Most likely) = بودجه‌ی شما برای آن ردیف.",
+"WBS, Min, Most likely, Max (Description and CAM optional)": "WBS، Min، Most likely، Max (ستون‌های Description و CAM اختیاری)",
+"One row per risk with probability and three-point cost and schedule impacts.": "برای هر ریسک یک ردیف با احتمال و اثر سه‌نقطه‌ای روی هزینه و زمان.",
+"Risk ID, Status, Probability, Cost min / most likely / max, Sched min / most likely / max (Title, Owner, Mitigation optional)": "Risk ID، Status، Probability، Cost min / most likely / max، Sched min / most likely / max (ستون‌های Title، Owner، Mitigation اختیاری)",
+"Good to know": "نکته‌های مفید",
+"Probability as a fraction: {0} means 35%.": "احتمال به‌صورت کسر: {0} یعنی ۳۵٪.",
+"Min ≤ Most likely ≤ Max on every row. Use 0 for an impact type a risk does not have.": "در هر ردیف: Min ≤ Most likely ≤ Max. برای نوع اثری که ریسک ندارد عدد 0 بگذارید.",
+"Risks with Status = {0} are left out; all other risks are simulated. Negative impacts are treated as opportunities (savings or time gained).": "ریسک‌هایی با Status = {0} کنار گذاشته می‌شوند؛ بقیه شبیه‌سازی می‌شوند. اثرهای منفی به‌عنوان فرصت (صرفه‌جویی یا جلو افتادن زمان) در نظر گرفته می‌شوند.",
+"Amounts in EUR, schedule values in working days, dates as real Excel dates or {0}.": "مبالغ به یورو، مقادیر زمانی به روز کاری، تاریخ‌ها به‌صورت تاریخ واقعی Excel یا {0}.",
+"Column order does not matter; the tool finds columns by their header names. If something is missing or wrong, the tool lists every problem so you can fix it.": "ترتیب ستون‌ها مهم نیست؛ ابزار ستون‌ها را از روی نام عنوان پیدا می‌کند. اگر چیزی کم یا اشتباه باشد، ابزار همه‌ی مشکلات را فهرست می‌کند تا اصلاح کنید.",
+"Sample project loaded (fictional data).": "پروژه‌ی نمونه بارگذاری شد (داده‌های فرضی).",
+"Cost estimate": "برآورد هزینه",
+"Risk register": "ثبت ریسک‌ها",
+"Planned finish": "پایان برنامه‌ریزی‌شده",
+"Duration uncertainty (wd)": "عدم‌قطعیت مدت (روز کاری)",
+"Base estimate": "برآورد پایه",
+"Contingency in budget": "ذخیره‌ی احتیاطی در بودجه",
+"Schedule contingency (wd)": "ذخیره‌ی زمانی (روز کاری)",
+"Open risks": "ریسک‌های باز",
+"Description": "شرح",
+"Min": "حداقل",
+"Most likely": "محتمل‌ترین",
+"Max": "حداکثر",
+"Title": "عنوان",
+"Owner": "مالک",
+"Prob.": "احتمال",
+"Cost min / ML / max": "هزینه حداقل / محتمل / حداکثر",
+"Delay min / ML / max (wd)": "تأخیر حداقل / محتمل / حداکثر (روز کاری)",
+"Run the simulation": "شبیه‌سازی را اجرا کنید",
+"Iterations": "تعداد تکرار",
+"Random seed": "عدد تصادفی اولیه (seed)",
+"Estimate correlation": "همبستگی برآورد",
+"Delay cost per working day (EUR)": "هزینه‌ی تأخیر برای هر روز کاری (EUR)",
+"Optional. Time-related cost (site, staff, equipment) for each day late. 0 = off.": "اختیاری. هزینه‌ی وابسته به زمان (کارگاه، کارکنان، تجهیزات) برای هر روز تأخیر. 0 = خاموش.",
+"0 = lines independent (usually understates the range). 0.3 is a sensible starting point if you have no data; 0.5 if the project depends on one market or contractor.": "0 = ردیف‌ها مستقل‌اند (معمولاً بازه را کمتر از واقع نشان می‌دهد). اگر داده ندارید 0.3 شروع معقولی است؛ اگر پروژه به یک بازار یا پیمانکار وابسته است 0.5.",
+"Run Monte Carlo simulation": "اجرای شبیه‌سازی مونت‌کارلو",
+"Running…": "در حال اجرا…",
+"Ready.": "آماده.",
+"Results": "نتایج",
+"Headroom to BAC at P80": "حاشیه تا BAC در P80",
+"Probability of exceeding BAC": "احتمال فراتر رفتن از BAC",
+"On-time probability": "احتمال پایان به‌موقع",
+"Size of contingency needed for P80 (% of base)": "اندازه‌ی ذخیره‌ی لازم برای P80 (٪ از برآورد پایه)",
+"Chance the final cost is above budget": "احتمال اینکه هزینه‌ی نهایی از بودجه بیشتر شود",
+"On track": "طبق برنامه",
+"Watch": "زیر نظر",
+"Action needed": "نیاز به اقدام",
+"Normal size": "اندازه‌ی عادی",
+"Large": "بزرگ",
+"Very large": "خیلی بزرگ",
+"Cost S-curve": "منحنی S هزینه",
+"Probability that total cost will not exceed a value": "احتمال اینکه هزینه‌ی کل از یک مقدار بیشتر نشود",
+"Finish date S-curve": "منحنی S تاریخ پایان",
+"Probability of finishing on or before a date": "احتمال پایان در یک تاریخ یا قبل از آن",
+"Probability (%)": "احتمال (٪)",
+"Finish date": "تاریخ پایان",
+"Plan": "برنامه",
+"Cost": "هزینه",
+"Schedule": "زمان‌بندی",
+"Scenario": "سناریو",
+"Headroom to BAC": "حاشیه تا BAC",
+"Headroom %": "حاشیه ٪",
+"Plan (base estimate)": "برنامه (برآورد پایه)",
+"Measure": "شاخص",
+"Float vs plan (days)": "شناوری نسبت به برنامه (روز)",
+"Top 3 risk drivers and suggested actions": "۳ عامل اصلی ریسک و اقدامات پیشنهادی",
+"Suggested action:": "اقدام پیشنهادی:",
+"Cost risk": "ریسک هزینه",
+"Schedule risk": "ریسک زمان‌بندی",
+"Estimate uncertainty": "عدم‌قطعیت برآورد",
+"Estimate lines to firm up": "ردیف‌های برآورد که باید قطعی‌تر شوند",
+"Uncertainty in the base estimate itself, before any risk event. Narrowing these ranges reduces the contingency you need.": "عدم‌قطعیت در خود برآورد پایه، پیش از هر رویداد ریسک. محدودتر کردن این بازه‌ها ذخیره‌ی احتیاطی لازم را کم می‌کند.",
+"No variable risk drivers were available for ranking.": "هیچ عامل ریسک متغیری برای رتبه‌بندی وجود نداشت.",
+"All estimate lines are fixed values (Min = Max).": "همه‌ی ردیف‌های برآورد مقدار ثابت دارند (Min = Max).",
+"Sensitivity: what moves the result most?": "حساسیت: چه چیزی بیشترین اثر را روی نتیجه دارد؟",
+"Spearman rank correlation of each risk and each estimate line with total cost, and of each schedule risk with finish delay. Longer bar = stronger influence.": "همبستگی رتبه‌ای اسپیرمن هر ریسک و هر ردیف برآورد با هزینه‌ی کل، و هر ریسک زمانی با تأخیر پایان. میله‌ی بلندتر = اثر قوی‌تر.",
+"Spearman rank correlation": "همبستگی رتبه‌ای اسپیرمن",
+"Nothing varies in this run (all estimates fixed and no uncertain risks), so there is nothing to rank.": "در این اجرا چیزی تغییر نمی‌کند (همه‌ی برآوردها ثابت‌اند و ریسک نامطمئنی نیست)، پس چیزی برای رتبه‌بندی وجود ندارد.",
+"Show sensitivity as a table": "نمایش حساسیت به‌صورت جدول",
+"Rank": "رتبه",
+"Type": "نوع",
+"Driver": "عامل",
+"Owner / CAM": "مالک / CAM",
+"Correlation": "همبستگی",
+"Share of cost spread": "سهم از پراکندگی هزینه",
+"Mean value": "مقدار میانگین",
+"Management summary": "خلاصه‌ی مدیریتی",
+"Copy summary": "کپی خلاصه",
+"Copied ✓": "کپی شد ✓",
+"Select the text to copy": "متن را برای کپی انتخاب کنید",
+"Download results (Excel)": "دانلود نتایج (Excel)",
+"How it works — the full method, no black box": "روش کار – روش کامل، بدون جعبه‌ی سیاه",
+"The tool plays out your project thousands of times with different combinations of estimate uncertainty and risk events.": "ابزار پروژه‌ی شما را هزاران بار با ترکیب‌های مختلف عدم‌قطعیت برآورد و رویدادهای ریسک اجرا می‌کند.",
+"Estimate uncertainty.": "عدم‌قطعیت برآورد.",
+"Each WBS line has a Min, Most likely and Max cost. In every iteration the tool draws one value from a": "هر ردیف WBS یک هزینه‌ی حداقل، محتمل‌ترین و حداکثر دارد. در هر تکرار ابزار یک مقدار از یک",
+"triangular distribution": "توزیع مثلثی",
+"between these three points.": "بین این سه نقطه برمی‌دارد.",
+"(optional, 0 to 0.9) lets the lines move together, as they usually do when market prices or productivity shift for the whole project. It uses one shared factor for all lines (a Gaussian copula); each line keeps its own Min / Most likely / Max. At 0 the lines are independent.": "(اختیاری، 0 تا 0.9) اجازه می‌دهد ردیف‌ها با هم حرکت کنند، همان‌طور که معمولاً وقتی قیمت بازار یا بهره‌وری برای کل پروژه تغییر می‌کند اتفاق می‌افتد. از یک عامل مشترک برای همه‌ی ردیف‌ها استفاده می‌کند (کاپولای گاوسی)؛ هر ردیف حداقل / محتمل‌ترین / حداکثر خودش را نگه می‌دارد. در 0 ردیف‌ها مستقل‌اند.",
+"How to choose the correlation.": "همبستگی را چطور انتخاب کنیم.",
+"There is no single correct value; it is a judgement. Ask:": "یک مقدار درست واحد وجود ندارد؛ این یک قضاوت است. بپرسید:",
+"if one line overruns, do the others usually overrun too?": "اگر یک ردیف از بودجه فراتر برود، معمولاً بقیه هم فراتر می‌روند؟",
+"Rarely: 0.2. Sometimes (most projects): 0.3. Often – the project depends on one market, one main contractor or one estimator: 0.5. 0 assumes the lines never move together, which usually makes the range too narrow; values near 0.9 treat the whole estimate as one line and are very pessimistic. The tool uses one value for all pairs of lines, although in reality some lines (e.g. steel and piping) move together more than others (e.g. permits and engineering). If unsure, run 0.2, 0.3 and 0.5 and show management the range.": "به‌ندرت: 0.2. گاهی (بیشتر پروژه‌ها): 0.3. اغلب – پروژه به یک بازار، یک پیمانکار اصلی یا یک برآوردکننده وابسته است: 0.5. مقدار 0 فرض می‌کند ردیف‌ها هرگز با هم حرکت نمی‌کنند که معمولاً بازه را خیلی باریک می‌کند؛ مقادیر نزدیک 0.9 کل برآورد را یک ردیف در نظر می‌گیرند و خیلی بدبینانه‌اند. ابزار برای همه‌ی جفت ردیف‌ها یک مقدار به کار می‌برد، هرچند در واقعیت بعضی ردیف‌ها (مثلاً فولاد و لوله‌کشی) بیشتر از بقیه (مثلاً مجوزها و مهندسی) با هم حرکت می‌کنند. اگر مطمئن نیستید، 0.2، 0.3 و 0.5 را اجرا کنید و بازه را به مدیریت نشان دهید.",
+"Risk events.": "رویدادهای ریسک.",
+"Risks with Status =": "ریسک‌هایی با Status =",
+"are left out; all others are used. Negative impacts are opportunities and reduce cost or time. In every iteration each risk either happens (with its probability) or not. If it happens, its cost impact and schedule delay are drawn from their own triangular distributions. The same occurrence hits cost": "کنار گذاشته می‌شوند؛ بقیه استفاده می‌شوند. اثرهای منفی فرصت‌اند و هزینه یا زمان را کم می‌کنند. در هر تکرار هر ریسک یا رخ می‌دهد (با احتمال خودش) یا نه. اگر رخ دهد، اثر هزینه‌ای و تأخیر زمانی آن از توزیع مثلثی خودشان برداشته می‌شود. همان رخداد هم روی هزینه",
+"and": "و",
+"schedule.": "و هم روی زمان‌بندی اثر می‌گذارد.",
+"Results.": "نتایج.",
+"Total cost": "هزینه‌ی کل",
+"= sum of the WBS draws + cost of the risks that happened + (optional) time-related cost: delay cost per working day × working days later than the planned finish.": "= جمع مقادیر برداشته‌شده‌ی WBS + هزینه‌ی ریسک‌هایی که رخ دادند + (اختیاری) هزینه‌ی وابسته به زمان: هزینه‌ی تأخیر روزانه × تعداد روزهای کاری دیرتر از پایان برنامه‌ریزی‌شده.",
+"Budget (BAC)": "بودجه (BAC)",
+"= sum of the Most likely values + contingency in budget. Contingency itself is not simulated — the question is whether it is enough.": "= جمع مقادیر محتمل‌ترین + ذخیره‌ی احتیاطی در بودجه. خود ذخیره شبیه‌سازی نمی‌شود – سؤال این است که آیا کافی است.",
+"= planned finish + remaining-duration uncertainty (triangular, working days) + delays of risks that happened − schedule contingency, counted in working days (Mon–Fri). All risk delays are assumed to hit the critical path and add up, which is conservative.": "= پایان برنامه‌ریزی‌شده + عدم‌قطعیت مدت باقی‌مانده (مثلثی، روز کاری) + تأخیر ریسک‌هایی که رخ دادند − ذخیره‌ی زمانی، به روز کاری (دوشنبه تا جمعه). فرض بر این است که همه‌ی تأخیرهای ریسک به مسیر بحرانی می‌خورند و جمع می‌شوند، که محافظه‌کارانه است.",
+"After all iterations the tool sorts the outcomes: P50 is the value with a 50% chance of not being exceeded, P80 with 80%, and so on.": "پس از همه‌ی تکرارها ابزار نتایج را مرتب می‌کند: P50 مقداری است که با احتمال ۵۰٪ از آن فراتر نمی‌رویم، P80 با ۸۰٪، و به همین ترتیب.",
+"Contingency needed for P80": "ذخیره‌ی لازم برای P80",
+"= P80 cost − base estimate.": "= هزینه‌ی P80 − برآورد پایه.",
+"Drivers.": "عوامل اثرگذار.",
+"Each risk": "هر ریسک",
+"and each estimate line": "و هر ردیف برآورد",
+"is ranked by Spearman rank correlation between its sampled value and the total cost (schedule risks: the finish delay). The": "با همبستگی رتبه‌ای اسپیرمن بین مقدار نمونه‌گیری‌شده‌اش و هزینه‌ی کل رتبه‌بندی می‌شود (ریسک‌های زمانی: تأخیر پایان).",
+"share of cost spread": "سهم از پراکندگی هزینه",
+"is how much of the total cost variance each input explains (its covariance with total cost ÷ variance of total cost); all cost inputs add up to 100% (less any time-related delay cost). The top drivers are where action pays off most: mitigation for risks, firmer quotes or fixed-price awards for estimate lines.": "نشان می‌دهد هر ورودی چه سهمی از واریانس هزینه‌ی کل را توضیح می‌دهد (کوواریانس آن با هزینه‌ی کل ÷ واریانس هزینه‌ی کل)؛ جمع همه‌ی ورودی‌های هزینه ۱۰۰٪ است (منهای هزینه‌ی تأخیر). عوامل اصلی جایی هستند که اقدام بیشترین نتیجه را می‌دهد: اقدام کاهشی برای ریسک‌ها، استعلام قطعی‌تر یا قرارداد قیمت ثابت برای ردیف‌های برآورد.",
+"The same inputs and random seed always give the same result, so runs are reproducible and auditable.": "ورودی‌ها و seed یکسان همیشه نتیجه‌ی یکسان می‌دهند، پس اجراها تکرارپذیر و قابل حسابرسی‌اند.",
+"Traffic-light thresholds": "آستانه‌های چراغ وضعیت",
+"Measure ": "شاخص",
+"Green": "سبز",
+"Amber": "زرد",
+"Red": "قرمز",
+"≥ 5% of BAC": "≥ 5٪ از BAC",
+"0% to 5%": "0٪ تا 5٪",
+"below 0% (overrun)": "کمتر از 0٪ (فراتر از بودجه)",
+"below 10%": "کمتر از 10٪",
+"10% to 25%": "10٪ تا 25٪",
+"above 25%": "بیش از 25٪",
+"50% to 80%": "50٪ تا 80٪",
+"below 50%": "کمتر از 50٪",
+"Size of contingency needed for P80, as % of base (how big the risk exposure is, not whether contingency is enough – that is Headroom)": "اندازه‌ی ذخیره‌ی لازم برای P80 به‌صورت ٪ از برآورد پایه (نشان می‌دهد ریسک چقدر بزرگ است، نه اینکه ذخیره کافی است یا نه – آن را «حاشیه» نشان می‌دهد)",
+"≤ 10% (normal size)": "≤ 10٪ (اندازه‌ی عادی)",
+"10% to 15% (large)": "10٪ تا 15٪ (بزرگ)",
+"above 15% (very large)": "بیش از 15٪ (خیلی بزرگ)",
+"Where these thresholds come from.": "این آستانه‌ها از کجا آمده‌اند.",
+"They are practical rules of thumb, not an official standard, and are set for a project in execution (detailed engineering done, main contracts placed). Early-stage estimates normally need more contingency – 15–30% or more is common at concept stage – so a red or amber light there is not unusual. Adjust your judgement to your project stage and company policy.": "این‌ها قاعده‌های تجربی عملی‌اند، نه یک استاندارد رسمی، و برای پروژه در مرحله‌ی اجرا تنظیم شده‌اند (مهندسی تفصیلی انجام شده، قراردادهای اصلی بسته شده). برآوردهای اولیه معمولاً ذخیره‌ی بیشتری لازم دارند – در مرحله‌ی مفهومی ۱۵ تا ۳۰٪ یا بیشتر رایج است – پس چراغ قرمز یا زرد در آن مرحله غیرعادی نیست. قضاوت خود را با مرحله‌ی پروژه و سیاست شرکت تطبیق دهید.",
+"Estimate line uncertainty": "عدم‌قطعیت ردیف برآورد",
+"Risk – cost impact": "ریسک – اثر هزینه‌ای",
+"Risk – schedule impact": "ریسک – اثر زمانی",
+"Results are only as good as the three-point estimates and probabilities in the register. Use the tool to start a conversation, not to replace judgement.": "نتایج فقط به اندازه‌ی برآوردهای سه‌نقطه‌ای و احتمال‌های ثبت ریسک خوب هستند. از ابزار برای شروع گفتگو استفاده کنید، نه به‌جای قضاوت.",
+"Risks are treated as independent of each other. Estimate lines are independent unless you set an estimate correlation; with 0 the true range is usually wider than shown.": "ریسک‌ها مستقل از هم در نظر گرفته می‌شوند. ردیف‌های برآورد مستقل‌اند مگر اینکه همبستگی برآورد را تنظیم کنید؛ با 0 بازه‌ی واقعی معمولاً از آنچه نشان داده می‌شود پهن‌تر است.",
+"what's new": "تازه‌ها",
+"The planned finish gives a very large buffer – check that it is correct.": "پایان برنامه‌ریزی‌شده حاشیه‌ی خیلی بزرگی می‌دهد – بررسی کنید درست باشد.",
+"Estimate lines are treated as independent (correlation 0), which usually makes the cost range too narrow. Try an estimate correlation of 0.3 (in the settings above) to see a more realistic range.": "ردیف‌های برآورد مستقل در نظر گرفته شده‌اند (همبستگی 0)، که معمولاً بازه‌ی هزینه را خیلی باریک می‌کند. همبستگی برآورد 0.3 را امتحان کنید (در تنظیمات بالا) تا بازه‌ی واقع‌بینانه‌تری ببینید.",
+"The cost range (P10 to P90) is below 3% of P50, which is very narrow. Check that the Min / Max estimate ranges are realistic for this project stage.": "بازه‌ی هزینه (P10 تا P90) کمتر از ۳٪ از P50 است که خیلی باریک است. بررسی کنید بازه‌های حداقل / حداکثر برآورد برای این مرحله‌ی پروژه واقع‌بینانه باشند.",
+"Please fix these inputs in your file, then upload it again:": "لطفاً این ورودی‌ها را در فایل اصلاح کنید و دوباره آپلود کنید:",
+"Project sheet: Planned finish must be a date (YYYY-MM-DD).": "برگه‌ی Project: پایان برنامه‌ریزی‌شده باید تاریخ باشد (YYYY-MM-DD).",
+"Project sheet: Iterations must be a positive whole number.": "برگه‌ی Project: تعداد تکرار باید عدد صحیح مثبت باشد.",
+"Cost_Estimate sheet contains no WBS rows.": "برگه‌ی Cost_Estimate هیچ ردیف WBS ندارد."
+};
+window.I18N_FA_RX = [
+[/^Monte Carlo Risk Analysis · Built by Sara Mostafshar · Version ([\d.]+) – last updated (.+?) \(\{0\}\) · Sample project data is fictional$/, 'تحلیل ریسک مونت‌کارلو · ساخته‌ی سارا مستفشار · نسخه‌ی $1 – آخرین به‌روزرسانی $2 ({0}) · داده‌های پروژه‌ی نمونه فرضی هستند'],
+[/^Cost estimate \((\d+) WBS lines\)$/, 'برآورد هزینه ($1 ردیف WBS)'],
+[/^Risk register \((\d+) open risks used\)$/, 'ثبت ریسک‌ها ($1 ریسک باز استفاده شد)'],
+[/^\((\d+) closed, ignored\)$/, '($1 ریسک بسته، نادیده گرفته شد)'],
+[/^([\d,]+) iterations in ([\d.]+) s · seed (\d+)$/, '$1 تکرار در $2 ثانیه · seed $3'],
+[/^Finish on or before (\S+)$/, 'پایان در $1 یا قبل از آن'],
+[/^(-?EUR [\d,]+) needed vs (-?EUR [\d,]+) held – see Headroom for whether it is enough$/, '$1 لازم است در برابر $2 موجود – برای کافی بودن، «حاشیه» را ببینید'],
+[/^Planned (\S+)$/, 'برنامه $1'],
+[/^([\d.]+) wd$/, '$1 روز کاری'],
+[/^(Cost risk|Schedule risk|Estimate uncertainty) · (Owner|CAM): (.*)$/, function(m,a,b,c){ return T(a) + ' · ' + (b === 'Owner' ? 'مالک' : 'CAM') + ': ' + c; }],
+[/^Total cost \((\w+) million\)$/, 'هزینه‌ی کل (میلیون $1)'],
+[/^Project sheet: (.*)$/, 'برگه‌ی Project: $1'],
+[/^Risk (\S+): probability must be a number between 0 and 1 \(e\.g\. 0\.35 for 35%\)\.?$/, 'ریسک $1: احتمال باید عددی بین 0 و 1 باشد (مثلاً 0.35 برای ۳۵٪).']
+];
+})();
+
+</script><script>
+/* English / فارسی language switch – Sara Mostafshar. Text is translated in the page only; your data is never changed. */
+(function () {
+  var D = window.I18N_FA || {}, RX = window.I18N_FA_RX || [];
+  var KEY = 'sm-lang', lang = 'en';
+  try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem(KEY) || 'en'; } catch (e) {}
+  if (lang !== 'fa') lang = 'en';
+  var orig = new WeakMap(), attrOrig = new WeakMap(), busy = false, missing = new Set();
+  var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1, SVG: 1, CANVAS: 1 };
+  var LETTERS = /[A-Za-z]{2}/;
+  function norm(s) { return s.replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(); }
+  var LTR_RUN = /(?:[−+-]?(?:EUR|USD|GBP|SEK) [\d,.]+[kM]?|[−+-]?\d[\d,.]*\s?[kM]?\s(?:EUR|USD|GBP|SEK)\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{2}\.\d{2}\.\d{4}\b|\b\d{1,2}[ .](?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?[ .]\d{4}\b|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]* \d{4}\b|\b[A-Z]{1,4}[- ]?\d[\w./-]*|(?:^|(?<=[\s(]))[−+-]\d[\d,.]*%?)/g;
+  function bidi(s) { return typeof s === 'string' && /[\u0600-\u06FF]/.test(s) && s.indexOf('\u2068') < 0 ? s.replace(LTR_RUN, '\u2068$&\u2069') : s; }
+  function fixDir(n) {
+    var v = n.nodeValue, nv = v;
+    if (!/\d/.test(v) || /[\u2066\u2068]/.test(v)) return;
+    if (/[\u0600-\u06FF]/.test(v)) nv = bidi(v);
+    else if (v.trim()) nv = v.replace(/\S[\s\S]*\S|\S/, '\u2066$&\u2069');
+    if (nv !== v) { if (!orig.has(n)) orig.set(n, v); n.nodeValue = nv; }
+  }
+  function look0(k) {
+    if (!k) return null;
+    if (Object.prototype.hasOwnProperty.call(D, k)) return D[k];
+    for (var i = 0; i < RX.length; i++) {
+      var m = k.match(RX[i][0]);
+      if (m) { var r = typeof RX[i][1] === 'function' ? RX[i][1].apply(null, m) : k.replace(RX[i][0], RX[i][1]); if (r != null) return r; }
+    }
+    return null;
+  }
+  function look(k) { var r = look0(k); return r == null ? r : bidi(String(r)); }
+  window.I18N_T = function (s) { if (lang !== 'fa') return s; var t = look(norm(String(s))); return t == null ? s : t; };
+  function skipped(el) { return !el || SKIP[el.tagName] || el.closest('[data-noi18n],code,svg'); }
+  function keyOf(el) {
+    var parts = [], kids = [], hasText = false;
+    el.childNodes.forEach(function (n) {
+      if (n.nodeType === 3) { parts.push(n.nodeValue); if (LETTERS.test(n.nodeValue)) hasText = true; }
+      else if (n.nodeType === 1) { parts.push('{' + kids.length + '}'); kids.push(n); }
+    });
+    return { key: norm(parts.join('')), kids: kids, hasText: hasText };
+  }
+  function translateEl(el) {
+    if (skipped(el)) return;
+    if (!orig.has(el)) {
+      var k = keyOf(el);
+      if (k.hasText) {
+        var t = look(k.key);
+        if (t != null && k.kids.length) {
+          orig.set(el, Array.prototype.slice.call(el.childNodes));
+          var frag = document.createDocumentFragment();
+          String(t).split(/(\{\d+\})/).forEach(function (p) {
+            var m = p.match(/^\{(\d+)\}$/);
+            if (m && k.kids[+m[1]]) frag.appendChild(k.kids[+m[1]]);
+            else if (p) frag.appendChild(document.createTextNode(p));
+          });
+          el.replaceChildren(frag);
+        } else if (t != null && t !== k.key) {
+          orig.set(el, Array.prototype.slice.call(el.childNodes));
+          el.replaceChildren(document.createTextNode(t));
+        } else {
+          el.childNodes.forEach(function (n) {
+            if (n.nodeType !== 3 || !LETTERS.test(n.nodeValue)) return;
+            var tt = look(norm(n.nodeValue));
+            if (tt != null) { var nv = n.nodeValue.replace(/\S[\s\S]*\S|\S/, tt); if (nv !== n.nodeValue) { orig.set(n, n.nodeValue); n.nodeValue = nv; } }
+            else missing.add(norm(n.nodeValue));
+          });
+          if (k.kids.length) missing.add('[block] ' + k.key);
+        }
+      }
+    }
+    el.childNodes.forEach(function (n) { if (n.nodeType === 3) fixDir(n); });
+    ['placeholder', 'title', 'aria-label', 'alt'].forEach(function (a) {
+      var v = el.getAttribute && el.getAttribute(a);
+      if (!v || !LETTERS.test(v)) return;
+      var t = look(norm(v));
+      if (t != null && t !== v) { var o = attrOrig.get(el) || {}; if (!(a in o)) o[a] = v; attrOrig.set(el, o); el.setAttribute(a, t); }
+    });
+    Array.prototype.slice.call(el.children).forEach(translateEl);
+  }
+  function restoreEl(el) {
+    if (el.nodeType === 1) {
+      var o = attrOrig.get(el); if (o) { for (var a in o) el.setAttribute(a, o[a]); attrOrig.delete(el); }
+    }
+    if (orig.has(el)) {
+      var v = orig.get(el); orig.delete(el);
+      if (el.nodeType === 3) { el.nodeValue = v; return; }
+      el.replaceChildren.apply(el, v);
+    }
+    Array.prototype.slice.call(el.childNodes).forEach(restoreEl);
+  }
+  var docTitle = document.title;
+  function charts() {
+    if (!window.Chart || !Chart.instances) return;
+    Object.values(Chart.instances).forEach(function (c) { try { c.update('none'); } catch (e) {} });
+  }
+  function chartPlugin() {
+    if (!window.Chart || Chart.__i18n) return; Chart.__i18n = true;
+    function tr(v) { return Array.isArray(v) ? v.map(tr) : (typeof v === 'string' ? window.I18N_T(v) : v); }
+    function swap(obj, prop, store) {
+      if (!obj || obj[prop] == null) return;
+      var cur = obj[prop], sk = '__i18n_' + prop;
+      if (!obj[sk] || (JSON.stringify(cur) !== JSON.stringify(obj[sk].fa) && JSON.stringify(cur) !== JSON.stringify(obj[sk].en))) obj[sk] = { en: cur };
+      var en = obj[sk].en, fa = tr(en); obj[sk].fa = fa;
+      obj[prop] = lang === 'fa' ? fa : en;
+    }
+    Chart.register({ id: 'i18n', beforeUpdate: function (c) {
+      var d = c.config.data, o = c.config.options || {}, pl = o.plugins || {};
+      swap(d, 'labels'); (d.datasets || []).forEach(function (s) { swap(s, 'label'); });
+      if (pl.title) swap(pl.title, 'text');
+      Object.values(o.scales || {}).forEach(function (s) { if (s && s.title) swap(s.title, 'text'); });
+    } });
+  }
+  var obs = new MutationObserver(function (list) {
+    if (busy || lang !== 'fa') return;
+    busy = true;
+    list.forEach(function (m) {
+      var t = m.type === 'characterData' ? m.target.parentElement : m.target;
+      if (!t || t.nodeType !== 1) return;
+      if (m.type === 'childList') { orig.delete(t); m.addedNodes.forEach(function (n) { if (n.nodeType === 1) translateEl(n); }); translateEl(t); }
+      else if (m.type === 'characterData') { orig.delete(m.target); orig.delete(t); translateEl(t); }
+      else if (m.type === 'attributes') { var o = attrOrig.get(t); if (o) delete o[m.attributeName]; translateEl(t); }
+    });
+    obs.takeRecords();
+    busy = false;
+  });
+  function linkLang() {
+    document.querySelectorAll('a[href*="sara-mostafshar.github.io"]').forEach(function (a) {
+      try { var u = new URL(a.href); if (lang === 'fa') u.searchParams.set('lang', 'fa'); else u.searchParams.delete('lang'); a.href = u.toString(); } catch (e) {}
+    });
+  }
+  function apply() {
+    busy = true;
+    var h = document.documentElement;
+    h.lang = lang === 'fa' ? 'fa' : 'en'; h.dir = lang === 'fa' ? 'rtl' : 'ltr';
+    h.classList.toggle('lang-fa', lang === 'fa');
+    if (lang === 'fa') { translateEl(document.body); document.title = window.I18N_T(docTitle); }
+    else { restoreEl(document.body); document.title = docTitle; }
+    document.querySelectorAll('.lang-btn').forEach(function (b) { b.textContent = lang === 'fa' ? 'English' : 'فارسی'; b.setAttribute('lang', lang === 'fa' ? 'en' : 'fa'); b.setAttribute('aria-label', lang === 'fa' ? 'Switch to English' : 'تغییر زبان به فارسی'); });
+    linkLang(); charts();
+    obs.takeRecords();
+    busy = false;
+    if (lang === 'fa') obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'] });
+    else obs.disconnect();
+  }
+  function set(l) {
+    lang = l; try { localStorage.setItem(KEY, l); } catch (e) {}
+    try { var u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', l); history.replaceState(null, '', u); } } catch (e) {}
+    busy = true; obs.disconnect();
+    try { document.dispatchEvent(new CustomEvent('i18n:change', { detail: { lang: l } })); } catch (e) {}
+    busy = false;
+    apply();
+    try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'lang-' + l, title: 'lang-' + l, event: true }); } catch (e) {}
+  }
+  window.I18N_LANG = function () { return lang; };
+  window.I18N_MISSING = function () { return Array.from(missing); };
+  function init() {
+    if (!document.querySelector('.lang-btn')) {
+      var b = document.createElement('button'); b.className = 'lang-btn lang-float'; b.type = 'button'; document.body.appendChild(b);
+    }
+    document.querySelectorAll('.lang-btn').forEach(function (b) { b.addEventListener('click', function () { set(lang === 'fa' ? 'en' : 'fa'); }); });
+    chartPlugin();
+    apply();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script><!-- /i18n-body -->
 <!-- Visitor count (GoatCounter, no cookies) -->
 <script>
 /* Anonymous usage counting with GoatCounter: only button names are sent, never file contents or data. */

@@ -18,12 +18,29 @@ A free, transparent Monte Carlo cost and schedule risk tool for project controll
 2. Fill in three sheets: `Project`, `Cost_Estimate`, `Risk_Register`.
 3. Upload the file and click **Run**.
 
+
+## فارسی
+
+<div dir="rtl">
+
+**تحلیل ریسک مونت‌کارلو – آیا ذخیره‌ی احتیاطی ما کافی است؟** – ابزاری رایگان و شفاف برای تحلیل ریسک هزینه و زمان: برآورد هزینه و ثبت ریسک‌ها را آپلود کنید و هزینه و تاریخ پایان P50 / P80، احتمال ماندن در بودجه و زمان، ذخیره‌ی لازم، عوامل اصلی ریسک و یک خلاصه‌ی مدیریتی بگیرید.
+
+**▶ نسخه‌ی فارسی ابزار (رایگان):** https://sara-mostafshar.github.io/monte-carlo-risk-analysis/?lang=fa
+
+بالای صفحه با دکمه‌ی **English / فارسی** می‌توانید زبان را عوض کنید. در فایل Excel نمونه، در برگه‌ی Project سلول زرد بالا (F1) را روی «فارسی» بگذارید تا راهنما فارسی شود (نام ستون‌ها و پارامترها انگلیسی می‌ماند تا ابزار بتواند فایل را بخواند). فایل شما فقط در مرورگر خودتان خوانده می‌شود و پروژه‌ی نمونه فرضی است.
+
+</div>
+
 ## Method
 Triangular distributions for estimate lines and risk impacts, one occurrence draw per open risk shared by cost and schedule, working-day schedule offsets, Spearman rank correlation for drivers (risks and estimate lines), and each input's share of the cost variance. Optional: estimate correlation (one shared factor, Gaussian copula) and a time-related cost per working day of delay. With both options at 0, results are identical to earlier versions. The full method and thresholds are written on the page.
 
 🔒 Runs entirely in your browser – your file is not uploaded anywhere. The sample project is fictional.
 
 ## What's new
+
+**v2.2 – 6 Dec 2026**
+- English / فارسی button at the top of the page. The whole tool, including the headline, management summary, driver explanations and chart labels, switches to Farsi (right-to-left). Your choice is remembered, and `?lang=fa` opens the Farsi version directly.
+- The Excel template has a language cell (English / فارسی) on the Project sheet that switches the instructions. Column and parameter names stay in English so the tool can read the file.
 
 **v2.1 – 20 Nov 2026**
 - Default estimate correlation is now 0.3 (a more realistic cost range), with guidance on how to choose it
